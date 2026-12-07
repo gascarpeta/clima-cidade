@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clima por Cidade</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <a class="brand" href="/"><span aria-hidden="true">CL</span>Clima por Cidade</a>
+      <p>Previsão meteorológica</p>
+    </header>
+    <section class="intro">
+      <h1>Clima por Cidade</h1>
+      <p>Consulte o tempo atual e veja os próximos sete dias na cidade escolhida.</p>
+    </section>
+    
+    <form id="search" class="search" role="search">
+      <label for="city">Cidade</label>
+      <input id="city" name="city" value="Londrina" minlength="2" maxlength="80" required placeholder="Ex. Londrina">
+      <button>Buscar cidade</button>
+    </form>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="matches-panel" class="panel" hidden aria-labelledby="matches-title">
+      <h2 id="matches-title">Cidades encontradas</h2>
+      <ul id="matches" class="matches"></ul>
+    </section>
+    <div id="results" hidden>
+      <section class="weather-now" aria-labelledby="place">
+        <div>
+          <p class="overline">Condições atuais</p>
+          <h2 id="place"></h2>
+          <div class="temperature"><span id="icon" aria-hidden="true"></span><strong id="temperature"></strong></div>
+          <p class="condition" id="condition"></p>
+          <p class="subtle" id="local-time"></p>
+        </div>
+        <dl class="details">
+          <div><dt>Sensação térmica</dt><dd id="feels"></dd></div>
+          <div><dt>Umidade</dt><dd id="humidity"></dd></div>
+          <div><dt>Vento</dt><dd id="wind"></dd></div>
+        </dl>
+      </section>
+      <section class="forecast" aria-labelledby="weekly">
+        <h2 id="weekly">Próximos 7 dias</h2>
+        <div id="days" class="days"></div>
+      </section>
+    </div>
+    <footer>Dados meteorológicos e busca de cidades · <a href="https://open-meteo.com/">Open-Meteo</a></footer>
+  </main>
+</body>
+</html>
