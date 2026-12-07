@@ -16,7 +16,7 @@ async function api(path, body, signal) {
   return data;
 }
 
-const icons = { sun: '☀', partly: '⛅', cloud: '☁', fog: '≋', rain: '☂', snow: '❄', storm: 'ϟ', unknown: '—' };
+
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 const dayFormat = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
 const display = (value, unit) => value == null ? '—' : number.format(value) + unit;
@@ -33,12 +33,13 @@ async function run(message, work) {
   catch (error) { if (!current.signal.aborted) notice.textContent = error.message; }
 }
 async function showForecast(city) {
+  $('#results').hidden = true;
   const params = new URLSearchParams({ latitude: city.latitude, longitude: city.longitude });
   await run('Consultando a previsão…', async (signal) => {
     const data = await api('forecast?' + params, undefined, signal);
     if (signal.aborted) return;
     $('#place').textContent = cityLabel(city);
-    $('#icon').textContent = icons[data.condition.icon] ?? '—';
+
     $('#temperature').textContent = display(data.temperature, ' °C');
     $('#condition').textContent = data.condition.label;
     $('#local-time').textContent = data.time ? 'Horário local · ' + data.time.split('T')[1] : '';
@@ -46,20 +47,24 @@ async function showForecast(city) {
     $('#humidity').textContent = display(data.humidity, '%');
     $('#wind').textContent = display(data.wind, ' km/h');
     $('#days').replaceChildren(...data.days.map((day) => {
-      const card = node('article');
-      card.append(node('strong', dayFormat.format(new Date(day.date + 'T00:00:00Z'))),
-        node('span', icons[day.condition.icon] ?? '—', 'day-icon'),
-        node('p', day.condition.label),
-        node('p', display(day.min, '°') + ' / ' + display(day.max, '°'), 'range'),
-        node('small', 'Chuva ' + display(day.rainChance, '%')));
-      card.querySelector('.day-icon').setAttribute('aria-hidden', 'true');
-      return card;
+      const row = node('tr');
+      const label = node('th', dayFormat.format(new Date(day.date + 'T00:00:00Z')));
+      label.scope = 'row';
+      row.append(label, node('td', day.condition.label),
+        node('td', display(day.min, '°') + ' / ' + display(day.max, '°')),
+        node('td', display(day.rainChance, '%')));
+      return row;
     }));
+    for (const button of $('#matches').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.city === String(city.id)));
+    }
     $('#results').hidden = false;
     notice.textContent = '';
   });
 }
 async function search(name, selectFirst = false) {
+  $('#results').hidden = true;
+  $('#matches-panel').hidden = true;
   await run('Buscando cidades…', async (signal) => {
     const cities = await api('cities?' + new URLSearchParams({ name }), undefined, signal);
     if (signal.aborted) return;
@@ -74,6 +79,8 @@ async function search(name, selectFirst = false) {
       const item = node('li');
       const button = node('button', cityLabel(city), 'secondary');
       button.type = 'button';
+      button.dataset.city = city.id;
+      button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', () => showForecast(city));
       item.append(button);
       options.append(item);
