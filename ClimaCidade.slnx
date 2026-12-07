@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/ClimaCidade.Application/ClimaCidade.Application.csproj" />
+  <Project Path="src/ClimaCidade.Infrastructure/ClimaCidade.Infrastructure.csproj" />
+  <Project Path="src/ClimaCidade.Web/ClimaCidade.Web.csproj" />
+</Solution>
