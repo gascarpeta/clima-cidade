@@ -3,30 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7fc">
   <title>Clima por Cidade</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <main>
-    <header><h1>Clima por Cidade</h1></header>
-    <form id="search" class="search" role="search">
-      <label for="city">Cidade</label>
-      <input id="city" name="city" value="Londrina" minlength="2" maxlength="80" required>
-      <button>Buscar cidade</button>
-    </form>
-    <p id="notice" role="status" aria-live="polite">Consultando a previsão…</p>
-    <section id="matches-panel" class="matches-panel" hidden aria-labelledby="matches-title">
-      <h2 id="matches-title">Cidades encontradas</h2>
-      <ul id="matches" class="matches"></ul>
-    </section>
+    <header class="masthead">
+      <h1>Clima por Cidade</h1>
+      <form id="search" class="search" role="search" aria-label="Buscar cidade">
+        <label for="city">Cidade</label>
+        <div class="search-row">
+          <input id="city" name="city" value="Londrina" maxlength="80" autocomplete="off"
+            role="combobox" aria-autocomplete="list" aria-controls="matches" aria-expanded="false">
+          <button>Buscar cidade</button>
+        </div>
+        <ul id="matches" class="matches" role="listbox" aria-label="Cidades encontradas" hidden></ul>
+      </form>
+    </header>
+    <div class="notice">
+      <p id="notice" role="status" aria-live="polite">Consultando a previsão…</p>
+      <button type="button" class="retry" id="retry" hidden>Tentar novamente</button>
+    </div>
     <div id="results" hidden>
-      <section class="weather" aria-labelledby="place">
-        <div>
-          <h2 id="place"></h2>
-          <p><strong class="temperature" id="temperature"></strong></p>
-          <p id="condition"></p>
-          <p class="meta" id="local-time"></p>
+      <section class="current" aria-labelledby="place">
+        <p id="previous" class="previous" hidden>Última previsão exibida</p>
+        <div class="current-top">
+          <div class="reading">
+            <span class="condition-icon" id="current-icon" aria-hidden="true"></span>
+            <p class="temperature" id="temperature"></p>
+          </div>
+          <div class="location">
+            <h2 id="place"></h2>
+            <p class="condition" id="condition"></p>
+            <p class="measurement" id="local-time"></p>
+          </div>
+          <div class="rain-today"><span>Chance de chuva hoje</span><strong id="rain-today"></strong></div>
         </div>
         <dl class="details">
           <div><dt>Sensação térmica</dt><dd id="feels"></dd></div>
@@ -35,14 +48,18 @@
         </dl>
       </section>
       <section class="forecast" aria-labelledby="weekly">
-        <h2 id="weekly">Próximos 7 dias</h2>
+        <div class="forecast-head">
+          <h2 id="weekly">Próximos 7 dias</h2>
+          <p id="scale"></p>
+        </div>
         <table aria-labelledby="weekly">
-          <thead><tr><th scope="col">Dia</th><th scope="col">Condição</th><th scope="col">Mín. / Máx.</th><th scope="col">Chuva</th></tr></thead>
+          <colgroup><col class="day-col"><col class="condition-col"><col><col class="rain-col"></colgroup>
+          <thead><tr><th scope="col">Dia</th><th scope="col">Condição</th><th scope="col">Mín. e máx.</th><th scope="col">Chuva</th></tr></thead>
           <tbody id="days"></tbody>
         </table>
       </section>
     </div>
-    <footer>Dados meteorológicos e busca de cidades · <a href="https://open-meteo.com/">Open-Meteo</a></footer>
+    <footer>Dados meteorológicos · <a href="https://open-meteo.com/">Open-Meteo</a></footer>
   </main>
 </body>
 </html>

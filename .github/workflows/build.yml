@@ -1,4 +1,4 @@
-name: Build
+name: Build and smoke test
 on: [push, pull_request]
 permissions:
   contents: read
@@ -10,4 +10,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: dotnet build ClimaCidade.slnx -c Release
+      - run: node --check src/ClimaCidade.Web/wwwroot/app.js
+      - run: node --test tests/smoke.mjs

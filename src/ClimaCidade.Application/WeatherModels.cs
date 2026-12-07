@@ -15,13 +15,14 @@ public record Condition(string Label, string Icon)
     public static Condition FromCode(int? code) => code switch
     {
         0 => new("Céu limpo", "sun"),
-        1 or 2 => new("Parcialmente nublado", "partly"),
+        1 => new("Predomínio de céu limpo", "partly"),
+        2 => new("Parcialmente nublado", "partly"),
         3 => new("Nublado", "cloud"),
         45 or 48 => new("Neblina", "fog"),
         51 or 53 or 55 or 56 or 57 => new("Garoa", "rain"),
         61 or 63 or 65 or 66 or 67 or 80 or 81 or 82 => new("Chuva", "rain"),
         71 or 73 or 75 or 77 or 85 or 86 => new("Neve", "snow"),
-        95 or 96 or 99 => new("Trovoadas", "storm"),
+        95 or 96 or 97 or 99 => new("Trovoadas", "storm"),
         _ => new("Condição indisponível", "unknown")
     };
 }

@@ -22,10 +22,20 @@ O servidor consulta o serviço de geocodificação da Open-Meteo usando o nome d
 - `src/ClimaCidade.Infrastructure` consulta as APIs externas e converte as respostas.
 - `src/ClimaCidade.Web` reúne composição, endpoints, tratamento de erros e interface web.
 
-As chamadas externas partem do servidor.
+As chamadas externas partem do servidor. O cache em memória guarda até 512 resultados válidos, com 30 minutos para busca de cidades e 10 minutos para previsão. Erros não são armazenados. O limite da Open-Meteo retorna HTTP 429 e preserva o cabeçalho `Retry-After` quando disponível.
 
 [Documentação da previsão](https://open-meteo.com/en/docs) · [Documentação da geocodificação](https://open-meteo.com/en/docs/geocoding-api)
 
 ## Verificação
 
-Com o app em execução, rode `node --test tests/smoke.mjs` (Node.js 22+). O teste consulta a API pública e confirma que a previsão traz sete dias.
+Com .NET 10 e Node.js 22+, rode na raiz:
+
+```bash
+dotnet build ClimaCidade.slnx -c Release
+node --check src/ClimaCidade.Web/wwwroot/app.js
+node --test tests/smoke.mjs
+```
+
+O teste inicia a aplicação e um simulador HTTP local da Open-Meteo. Ele exercita a API real do projeto sem acessar o provedor público e roda no GitHub Actions. Para verificar a integração externa separadamente, abra o app na porta 8092 e rode `node --test tests/live.mjs`.
+
+O código usa a Open-Meteo por padrão. O teste aponta os serviços para o simulador com `OpenMeteo__GeocodingBaseUrl` e `OpenMeteo__ForecastBaseUrl`.
